@@ -1,0 +1,6 @@
+# Secrets and local files — never committed to the public repo.
+.coingecko-key
+.env
+.env.local
+node_modules/
+.DS_Store

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launchpad Survival — a Solana long-tail study</title>
+<meta name="description" content="How many Solana tokens launched on each launchpad still have real liquidity after 7 and 30 days? A study built on live CoinGecko data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <p class="eyebrow">Solana long-tail study &middot; CoinGecko Long Tail track</p>
+    <h1>Launchpad Survival</h1>
+    <p class="lede">Most Solana tokens die quiet deaths. We tracked the top tokens from every major Solana launchpad and asked one question: <strong>who is still trading?</strong></p>
+    <div class="header-meta">
+      <span id="data-badge" class="badge badge-loading">Loading live data&hellip;</span>
+      <span id="data-updated" class="muted"></span>
+      <button id="refresh-btn" type="button" class="btn-ghost">Refresh live data</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="findings" aria-label="Key findings">
+    <h2>The headline numbers</h2>
+    <div id="finding-cards" class="cards"></div>
+    <p id="finding-note" class="muted small"></p>
+  </section>
+
+  <section id="survival" aria-label="Survival by launchpad">
+    <h2>Survival by launchpad</h2>
+    <p class="muted">Share of tokens with real liquidity today. A token counts as <strong>alive</strong> when its 24h trading volume is at least $10,000. Universe: top 250 tokens by market cap in each CoinGecko category. Stablecoins and tokenized funds excluded.</p>
+    <div class="table-scroll">
+      <table id="survival-table" class="data-table">
+        <thead>
+          <tr>
+            <th>Launchpad</th>
+            <th>Tokens</th>
+            <th>Alive</th>
+            <th>Survival rate</th>
+            <th class="bar-col">Alive / fading / dead</th>
+            <th>24h volume</th>
+            <th>7d held</th>
+            <th>30d held</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small">7d / 30d held = share of the top 5 tokens by market cap still above half their price 7 (or 30) days ago, from 30-day price history. Tap a launchpad row to explore its tokens below.</p>
+  </section>
+
+  <section id="retention" aria-label="7-day vs 30-day retention">
+    <h2>7 days vs 30 days: do the big ones hold?</h2>
+    <p class="muted">Median price retention of each launchpad&rsquo;s top 5 tokens by market cap. 1.00 = price unchanged; 0.50 = halved.</p>
+    <div id="retention-bars" class="retention-bars"></div>
+  </section>
+
+  <section id="explorer" aria-label="Token explorer">
+    <h2>Token explorer</h2>
+    <div class="explorer-controls">
+      <label for="lp-select">Launchpad</label>
+      <select id="lp-select"></select>
+      <label for="token-search">Search</label>
+      <input id="token-search" type="search" placeholder="Token name or symbol&hellip;" autocomplete="off">
+      <label for="bucket-filter">Status</label>
+      <select id="bucket-filter">
+        <option value="all">All statuses</option>
+        <option value="thriving">Thriving</option>
+        <option value="surviving">Surviving</option>
+        <option value="fading">Fading</option>
+        <option value="dead">Dead</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table id="token-table" class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Token</th>
+            <th>Price</th>
+            <th>Market cap</th>
+            <th>24h volume</th>
+            <th>24h</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="token-count" class="muted small"></p>
+  </section>
+
+  <section id="live" aria-label="Trending and new launches">
+    <div class="two-col">
+      <div>
+        <h2>Trending now</h2>
+        <p class="muted">Most-searched coins on CoinGecko right now.</p>
+        <ol id="trending-list" class="trend-list"></ol>
+      </div>
+      <div>
+        <h2>New launches</h2>
+        <p class="muted">Solana Ecosystem tokens that hit their all-time high in the last 30 days — the freshest launches still making noise, by 24h volume.</p>
+        <ol id="new-list" class="trend-list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="just-launched" aria-label="Just launched on Solana">
+    <h2>Just launched on Solana</h2>
+    <p class="muted">Brand-new liquidity pools, straight from CoinGecko Onchain — the literal minute-by-minute launch flow. Most new pools are born on Pump.fun and die within hours; the table shows what the newest launches actually look like right now.</p>
+    <p id="new-pools-note" class="muted small"></p>
+    <div class="table-scroll">
+      <table id="new-pools-table" class="data-table">
+        <thead>
+          <tr>
+            <th>Pool</th>
+            <th>Launchpad (DEX)</th>
+            <th>Created</th>
+            <th>FDV</th>
+            <th>Reserve</th>
+            <th>24h volume</th>
+            <th>24h txns</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small">Onchain pool data comes from the CoinGecko PRO API (<code>/onchain/networks/solana/new_pools</code>) and is baked into the snapshot at build time — the public demo tier cannot call these endpoints keyless, so this table always shows the snapshot, refreshed whenever the snapshot is rebuilt. Pool addresses link to GeckoTerminal.</p>
+  </section>
+
+  <section id="top-pools" aria-label="Top Solana pools by 24h volume">
+    <h2>Where Solana&rsquo;s volume actually goes</h2>
+    <p class="muted">Top Solana pools by 24h trading volume (CoinGecko Onchain). Compare this with the launchpad survival table above: most volume concentrates in a handful of pools, while most launched tokens sit near zero.</p>
+    <div class="table-scroll">
+      <table id="top-pools-table" class="data-table">
+        <thead>
+          <tr>
+            <th>Pool</th>
+            <th>DEX</th>
+            <th>24h volume</th>
+            <th>Reserve</th>
+            <th>FDV</th>
+            <th>24h change</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small">Same source as above: CoinGecko PRO Onchain, <code>/onchain/networks/solana/pools?sort=h24_volume_usd_desc</code>, baked into the snapshot at build time.</p>
+  </section>
+
+  <section id="method" aria-label="Methodology">
+    <h2>How this study works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>Data</h3>
+        <p>All numbers come from the <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>: <code>/coins/markets</code> per launchpad category, <code>/coins/{id}/market_chart</code> for 30-day price history, and <code>/search/trending</code> — fetched live from the public demo tier (no key) and falling back to a real snapshot pulled on 3 Dec 2026 when the API is unreachable. The onchain sections (new pools, top pools) use the CoinGecko PRO API (<code>/onchain/networks/solana/new_pools</code>, <code>/onchain/networks/solana/pools</code>, <code>/onchain/networks/solana/dexes</code>), which needs a key — so those are fetched at build time by <code>scripts/fetch-data.mjs</code> and baked into the snapshot; the key itself is never shipped in the repo. Nothing is invented or hard-coded — the snapshot, the fetch script, and the raw responses are in the repo.</p>
+      </div>
+      <div>
+        <h3>Survival, defined</h3>
+        <p>A token is <strong>alive</strong> if its 24h trading volume is &ge; $10,000 — someone is actually trading it. Buckets: <strong>thriving</strong> (&ge; $100k), <strong>surviving</strong> (&ge; $10k), <strong>fading</strong> (&ge; $100), <strong>dead</strong> (&lt; $100). Stablecoins, tokenized funds and RWA stocks are excluded — they are not launched tokens.</p>
+      </div>
+      <div>
+        <h3>7 and 30 days</h3>
+        <p>The demo API has no per-token launch date or historical liquidity, so the 7/30-day view uses 30-day price history of each launchpad&rsquo;s top 5 tokens: retention = price now / price 7 (or 30) days ago, and &ldquo;held&rdquo; means still above half that price. It is a price-retention proxy, labelled as such — not a launch-date cohort.</p>
+      </div>
+      <div>
+        <h3>Solana, used meaningfully</h3>
+        <p>Every token studied lives on Solana: the categories are Solana launchpad ecosystems (Pump.fun, BONK.fun, Believe.app, Solana Meme, AI Agent Launchpad) plus the Solana Ecosystem benchmark. Prices, volumes and market caps are Solana onchain market data as indexed by CoinGecko.</p>
+      </div>
+    </div>
+    <p class="muted small">Limits: the demo tier returns at most 250 tokens per category and is rate-limited (30 calls/min), so the universe is the top 250 by market cap per launchpad. Survival is a liquidity snapshot, not financial advice — a token can be alive and still a terrible investment.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Data provided by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>. Launchpad Survival is an independent study built for the Superteam Earn &times; CoinGecko Long Tail track — not affiliated with CoinGecko or any launchpad.</p>
+    <p class="muted small">Built Dec 2026 &middot; <a href="https://github.com/dendra79/launchpad-survival" target="_blank" rel="noopener">GitHub repo</a> &middot; Prices in USD.</p>
+  </div>
+</footer>
+
+<noscript><p style="padding:1rem;text-align:center">This dashboard needs JavaScript to load data from the CoinGecko API.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
