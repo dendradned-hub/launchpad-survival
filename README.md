@@ -52,7 +52,7 @@ No build step, no dependencies. Any static file server works.
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/dendra79/launchpad-survival.git
+git clone https://github.com/dendradned-hub/launchpad-survival.git
 cd launchpad-survival
 
 # 2. Serve it locally (any of these)
